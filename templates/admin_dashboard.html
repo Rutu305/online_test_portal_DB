@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Online Test Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1>Online Test Portal - Admin</h1>
+            <div class="nav-links">
+                <span>Welcome, {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>My Tests</h2>
+            <a href="{{ url_for('create_test') }}" class="btn btn-primary">Create New Test</a>
+        </div>
+        
+        <div class="tests-grid">
+            {% if tests %}
+                {% for test in tests %}
+                <div class="test-card">
+                    <h3>{{ test.title }}</h3>
+                    <p class="test-description">{{ test.description }}</p>
+                    <div class="test-info">
+                        <span><strong>Duration:</strong> {{ test.duration_minutes }} minutes</span>
+                        <span><strong>Total Marks:</strong> {{ test.total_marks }}</span>
+                    </div>
+                    <div class="test-actions">
+                        <a href="{{ url_for('add_questions', test_id=test.id) }}" class="btn btn-secondary">Add Questions</a>
+                        <a href="{{ url_for('view_attempts', test_id=test.id) }}" class="btn btn-info">View Attempts</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-tests">No tests created yet. Click "Create New Test" to get started!</p>
+            {% endif %}
+        </div>
+    </div>
+    <script>
+        // Prevent back button after logout
+        window.onpageshow = function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Test - Online Test Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1>Online Test Portal - Student</h1>
+            <div class="nav-links">
+                <span>Welcome, {{ session.username }}</span>
+                <div id="timer" class="timer">Time Left: <span id="time-display">{{ test.duration_minutes }}:00</span></div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="test-header">
+            <h2>{{ test.title }}</h2>
+            <p>{{ test.description }}</p>
+            <div class="test-info">
+                <span><strong>Total Marks:</strong> {{ test.total_marks }}</span>
+                <span><strong>Duration:</strong> {{ test.duration_minutes }} minutes</span>
+                <span><strong>Total Questions:</strong> {{ questions|length }}</span>
+            </div>
+        </div>
+        
+        <form id="test-form">
+            <input type="hidden" id="attempt-id" value="{{ attempt_id }}">
+            
+            {% for question in questions %}
+            <div class="question-card">
+                <h3>Question {{ loop.index }} ({{ question.marks }} marks)</h3>
+                <p class="question-text">{{ question.question_text }}</p>
+                
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="question_{{ question.id }}" value="A" required>
+                        <span>A. {{ question.option_a }}</span>
+                    </label>
+                    
+                    <label class="option">
+                        <input type="radio" name="question_{{ question.id }}" value="B">
+                        <span>B. {{ question.option_b }}</span>
+                    </label>
+                    
+                    <label class="option">
+                        <input type="radio" name="question_{{ question.id }}" value="C">
+                        <span>C. {{ question.option_c }}</span>
+                    </label>
+                    
+                    <label class="option">
+                        <input type="radio" name="question_{{ question.id }}" value="D">
+                        <span>D. {{ question.option_d }}</span>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="submit-section">
+                <button type="submit" class="btn btn-primary btn-large">Submit Test</button>
+            </div>
+        </form>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/test.js') }}"></script>
+    <script>
+        // Initialize timer
+        const duration = {{ test.duration_minutes }};
+        startTimer(duration);
+    </script>
+</body>
+</html>

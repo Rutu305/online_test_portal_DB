@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Result - Online Test Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1>Online Test Portal - Student</h1>
+            <div class="nav-links">
+                <span>Welcome, {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="result-header">
+            <h2>Test Result: {{ attempt.title }}</h2>
+            <div class="result-summary">
+                <div class="result-card">
+                    <h3>Score</h3>
+                    <p class="result-score">{{ attempt.score }}/{{ attempt.total_marks }}</p>
+                </div>
+                <div class="result-card">
+                    <h3>Percentage</h3>
+                    <p class="result-percentage">{{ "%.2f"|format((attempt.score / attempt.total_marks * 100)) }}%</p>
+                </div>
+                <div class="result-card">
+                    <h3>Status</h3>
+                    <p class="result-status">
+                        {% if (attempt.score / attempt.total_marks * 100) >= 40 %}
+                            <span class="pass">Pass</span>
+                        {% else %}
+                            <span class="fail">Fail</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <h3>Detailed Answers</h3>
+        
+        {% for answer in answers %}
+        <div class="answer-card {% if answer.is_correct %}correct{% else %}incorrect{% endif %}">
+            <h4>Question {{ loop.index }}</h4>
+            <p class="question-text">{{ answer.question_text }}</p>
+            
+            <div class="answer-options">
+                <p><strong>A.</strong> {{ answer.option_a }} {% if answer.correct_answer == 'A' %}✓{% endif %}</p>
+                <p><strong>B.</strong> {{ answer.option_b }} {% if answer.correct_answer == 'B' %}✓{% endif %}</p>
+                <p><strong>C.</strong> {{ answer.option_c }} {% if answer.correct_answer == 'C' %}✓{% endif %}</p>
+                <p><strong>D.</strong> {{ answer.option_d }} {% if answer.correct_answer == 'D' %}✓{% endif %}</p>
+            </div>
+            
+            <div class="answer-info">
+                <p><strong>Your Answer:</strong> {{ answer.selected_answer }}</p>
+                <p><strong>Correct Answer:</strong> {{ answer.correct_answer }}</p>
+                <p><strong>Marks:</strong> {% if answer.is_correct %}{{ answer.marks }}{% else %}0{% endif %}/{{ answer.marks }}</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="result-actions">
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+    <script>
+        // Prevent back button after logout
+        window.onpageshow = function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
